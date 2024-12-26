@@ -3,6 +3,9 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\BeritaController;
 use App\Http\Controllers\PengumumanController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\UserController;
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -14,10 +17,11 @@ use App\Http\Controllers\PengumumanController;
 |
 */
 
-Route::get('/login', function () {
-    return view('login');
-});
 
+Route::middleware(['guest'])->group(function () {
+    Route::get('/login', [UserController::class, 'log'])->name('login');
+    Route::post('/login', [UserController::class, 'login']);
+});
 
 Route::get('/home', function () {
     return view('home');
