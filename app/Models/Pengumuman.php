@@ -9,9 +9,10 @@ class Pengumuman extends Model
 {
     use HasFactory;
 
-    // Explicitly define the table name, if it's not following Laravel's default pluralization
-    protected $table = 'pengumuman';
+    protected $fillable = [
+        'title',
+        'description',
+    ];
 
-    // Specify which attributes are mass assignable
-    protected $fillable = ['judul', 'isi'];
+    protected $table = 'pengumumans';
 }

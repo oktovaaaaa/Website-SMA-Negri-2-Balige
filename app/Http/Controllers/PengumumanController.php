@@ -9,44 +9,57 @@ class PengumumanController extends Controller
 {
     public function index()
     {
-        $pengumuman = Pengumuman::all();
-        return view('admin.pengumuman.index', compact('pengumuman'));
+        $pengumumans = Pengumuman::all();
+        return view('pengumuman.index', compact('pengumumans'));
     }
 
     public function create()
     {
-        return view('admin.pengumuman.create');
+        return view('pengumuman.create');
     }
 
     public function store(Request $request)
     {
         $request->validate([
-            'judul' => 'required|string|max:255',
-            'isi' => 'required',
+            'title' => 'required|max:255',
+            'description' => 'required',
         ]);
 
-        Pengumuman::create($request->all());
+        Pengumuman::create([
+            'title' => $request->title,
+            'description' => $request->description,
+        ]);
 
-        return redirect()->route('pengumuman.index')->with('success', 'Pengumuman berhasil ditambahkan.');
+        return redirect()->route('pengumuman.index')->with('success', 'Pengumuman berhasil ditambahkan!');
+    }
+
+    public function show($id)
+    {
+        $pengumuman = Pengumuman::findOrFail($id);
+        return view('pengumuman.show', compact('pengumuman'));
     }
 
     public function edit($id)
     {
         $pengumuman = Pengumuman::findOrFail($id);
-        return view('admin.pengumuman.edit', compact('pengumuman'));
+        return view('pengumuman.edit', compact('pengumuman'));
     }
 
     public function update(Request $request, $id)
     {
+        $pengumuman = Pengumuman::findOrFail($id);
+
         $request->validate([
-            'judul' => 'required|string|max:255',
-            'isi' => 'required',
+            'title' => 'required|max:255',
+            'description' => 'required',
         ]);
 
-        $pengumuman = Pengumuman::findOrFail($id);
-        $pengumuman->update($request->all());
+        $pengumuman->update([
+            'title' => $request->title,
+            'description' => $request->description,
+        ]);
 
-        return redirect()->route('pengumuman.index')->with('success', 'Pengumuman berhasil diperbarui.');
+        return redirect()->route('pengumuman.index')->with('success', 'Pengumuman berhasil diperbarui!');
     }
 
     public function destroy($id)
@@ -54,6 +67,12 @@ class PengumumanController extends Controller
         $pengumuman = Pengumuman::findOrFail($id);
         $pengumuman->delete();
 
-        return redirect()->route('pengumuman.index')->with('success', 'Pengumuman berhasil dihapus.');
+        return redirect()->route('pengumuman.index')->with('success', 'Pengumuman berhasil dihapus!');
+    }
+
+    public function showAll()
+    {
+        $pengumumans = Pengumuman::all();
+        return view('pengumuman', compact('pengumumans'));
     }
 }

@@ -1,5 +1,4 @@
 <?php
-// app/Models/Berita.php
 
 namespace App\Models;
 
@@ -12,7 +11,7 @@ class Berita extends Model
 
     protected $fillable = [
         'title',
-        'content',
+        'description',
         'image',
     ];
 }

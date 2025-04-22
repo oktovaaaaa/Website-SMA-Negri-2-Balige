@@ -2,81 +2,101 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Berita;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class BeritaController extends Controller
 {
-    // ... (kode lain yang sudah ada)
+    // Menampilkan semua berita
+    public function index()
+    {
+        $beritas = Berita::all();
+        return view('berita.index', compact('beritas'));
+    }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
+    // Menampilkan form untuk menambahkan berita baru
+    public function create()
+    {
+        return view('berita.create');
+    }
+
+    // Menyimpan berita baru ke database
     public function store(Request $request)
     {
         $request->validate([
-            'judul' => 'required',
-            'konten' => 'required',
-            'gambar' => 'required|image|max:2048',
+            'title' => 'required|max:255',
+            'description' => 'required',
+            'image' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        $berita = new Berita;
-        $berita->judul = $request->judul;
-        $berita->konten = $request->konten;
+        $path = $request->file('image')->store('berita', 'public');
 
-        if ($request->hasFile('gambar')) {
-            $image = $request->file('gambar');
-            $imageName = time() . '.' . $image->getClientOriginalExtension();
-            $image->storeAs('public/images', $imageName);
-            $berita->gambar = $imageName;
-        }
+        Berita::create([
+            'title' => $request->title,
+            'description' => $request->description,
+            'image' => $path,
+        ]);
 
-        $berita->save();
-
-        return redirect()->route('admin.berita.index')
-            ->with('success', 'Berita baru berhasil ditambahkan.');
+        return redirect()->route('beritas.index')->with('success', 'Berita berhasil ditambahkan!');
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
+    // Menampilkan detail berita tertentu
+    public function show($id)
+    {
+        $berita = Berita::findOrFail($id);
+        return view('berita.show', compact('berita'));
+    }
+
+    // Menampilkan form edit untuk berita tertentu
+    public function edit($id)
+    {
+        $berita = Berita::findOrFail($id);
+        return view('berita.edit', compact('berita'));
+    }
+
+    // Memperbarui berita yang ada
     public function update(Request $request, $id)
     {
+        $berita = Berita::findOrFail($id);
+
         $request->validate([
-            'judul' => 'required',
-            'konten' => 'required',
-            'gambar' => 'nullable|image|max:2048',
+            'title' => 'required|max:255',
+            'description' => 'required',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        $berita = Berita::findOrFail($id);
-        $berita->judul = $request->judul;
-        $berita->konten = $request->konten;
-
-        if ($request->hasFile('gambar')) {
-            // Hapus gambar lama jika ada
-            if ($berita->gambar) {
-                Storage::delete('public/images/' . $berita->gambar);
+        if ($request->hasFile('image')) {
+            if (Storage::exists('public/' . $berita->image)) {
+                Storage::delete('public/' . $berita->image);
             }
-
-            $image = $request->file('gambar');
-            $imageName = time() . '.' . $image->getClientOriginalExtension();
-            $image->storeAs('public/images', $imageName);
-            $berita->gambar = $imageName;
+            $path = $request->file('image')->store('berita', 'public');
+            $berita->image = $path;
         }
 
-        $berita->save();
+        $berita->update($request->only(['title', 'description', 'image']));
 
-        return redirect()->route('admin.berita.index')
-            ->with('success', 'Berita berhasil diperbarui.');
+        return redirect()->route('beritas.index')->with('success', 'Berita berhasil diperbarui!');
     }
 
-    // ... (kode lain yang sudah ada)
+    // Menghapus berita
+    public function destroy($id)
+    {
+        $berita = Berita::findOrFail($id);
+
+        if (Storage::exists('public/' . $berita->image)) {
+            Storage::delete('public/' . $berita->image);
+        }
+
+        $berita->delete();
+
+        return redirect()->route('beritas.index')->with('success', 'Berita berhasil dihapus!');
+    }
+
+    // Add this method to pass all beritas to the berita view
+    public function showAll()
+    {
+        $beritas = Berita::all();
+        return view('berita', compact('beritas'));
+    }
 }

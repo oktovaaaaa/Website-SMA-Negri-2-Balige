@@ -1,11 +1,22 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Admin\BeritaController;
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\PengumumanController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\GaleryController;
+use App\Http\Controllers\BeritaController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ContactController;
 
+Route::get('/contacts', [ContactController::class, 'index'])->name('contact.index');
+Route::post('/contacts/store', [ContactController::class, 'store'])->name('contact.store');
+Route::get('/contacts', [ContactController::class, 'index'])->name('contacts.index');
+
+
+
+Route::resource('profiles', ProfileController::class);
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -17,59 +28,48 @@ use App\Http\Controllers\UserController;
 |
 */
 
+Route::resource('galeries', GaleryController::class);
+Route::resource('pengumuman', PengumumanController::class);
+Route::resource('beritas', BeritaController::class);
+
+// Ensure the correct route for the berita view
+Route::get('/berita', [BeritaController::class, 'showAll'])->name('berita.showAll');
 
 Route::middleware(['guest'])->group(function () {
     Route::get('/login', [UserController::class, 'log'])->name('login');
     Route::post('/login', [UserController::class, 'login']);
 });
 
+Route::post('/logout', function () {
+    Auth::logout();
+    return redirect('/');
+})->name('logout');
+
 Route::get('/home', function () {
     return view('home');
 });
 
-Route::get('/profile', function () {
-    return view('profile');
-});
+Route::get('/profile', [ProfileController::class, 'showAll'])->name('profile.showAll');
 
-Route::get('/berita', function () {
-    return view('berita');
-});
+Route::get('/pengumuman', [PengumumanController::class, 'showAll'])->name('pengumuman');
 
-
-Route::get('/pengunguman', function () {
-    return view('pengunguman');
-});
-
-Route::get('/galery', function () {
-    return view('galery');
-});
+Route::get('/galery', [GaleryController::class, 'showAll'])->name('galery.showAll');
 
 Route::get('/contact', function () {
     return view('contact');
 });
 
+Route::get('/profile.index', [ProfileController::class, 'index'])->name('profile.index');
 
-Route::get('/a_profile', function () {
-    return view('a_views.a_profile');
+Route::get('/pengumuman.index', [PengumumanController::class, 'index'])->name('pengumuman.index');
+
+Route::get('/galery.index', [GaleryController::class, 'index'])->name('galery.index');
+
+Route::get('/contact.index', function () {
+    return view('contact.index');
 });
 
-
-Route::get('/a_berita', function () {
-    return view('a_views.a_berita');
-});
-
-
-Route::get('/a_pengunguman', function () {
-    return view('a_views.a_pengunguman');
-});
-
-Route::get('/a_galery', function () {
-    return view('a_views.a_galery');
-});
-
-Route::get('/a_contact', function () {
-    return view('a_views.a_contact');
-});
+Route::get('/berita.index', [BeritaController::class, 'index'])->name('berita.index');
 
 Route::get('/', function () {
     return view('welcome');
@@ -79,14 +79,4 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::resource('berita', BeritaController::class);
 });
 
-Route::resource('pengumuman', PengumumanController::class);
-
-
-Route::resource('admin/berita', BeritaController::class);
-// routes/web.php
-
-Route::prefix('admin')->middleware('admin')->group(function () {
-    Route::resource('berita', 'Admin\BeritaController');
-});
-// routes/web.php
 Route::get('/admin', [AdminController::class, 'index']);

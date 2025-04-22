@@ -14,17 +14,18 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        $userData =[    
+        $userData = [
             [
-                'Name' => 'admin',
-                'email' => 'admin@mail.com',
+                'name' => 'admin',
+                'email' => 'admin@gmail.com',
                 'role' => 'admin',
                 'password' => bcrypt(12345)
             ],
-            ];
-    
-            foreach($userData as $key => $val){
-                User::create($val);
-            }
+        ];
+
+
+        foreach ($userData as $key => $val) {
+            User::create($val);
+        }
     }
 }

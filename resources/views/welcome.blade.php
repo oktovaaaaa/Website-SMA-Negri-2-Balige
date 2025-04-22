@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <title>Index - UpConstruction Bootstrap Template</title>
+    <title>Index - SMAN 2 Balige</title>
     <meta name="description" content="">
     <meta name="keywords" content="">
 
@@ -31,8 +31,8 @@
     <link href="{{ URL::asset('assets/css/main.css') }}" rel="stylesheet">
 
     <!-- =======================================================
-  * Template Name: UpConstruction
-  * Template URL: https://bootstrapmade.com/upconstruction-bootstrap-construction-website-template/
+  * Template Name: SMAN 2 Balige
+  * Template URL: https://bootstrapmade.com/SMAN 2 Balige-bootstrap-construction-website-template/
   * Updated: Aug 07 2024 with Bootstrap v5.3.3
   * Author: BootstrapMade.com
   * License: https://bootstrapmade.com/license/

@@ -42,12 +42,12 @@ class UserController extends Controller
 
         if (Auth::attempt($infologin)) {
             if(Auth::user()->role =='admin'){
-                return redirect('admin');
+                return redirect('/profile.index');
             } else if(Auth::user()->role =='guest'){
                 return redirect('guest');
             }
         } else {
-            return redirect('/login')->withErrors('Username dan Password tidak sesuai')->withInput();
+            return redirect('/login')->withErrors('Email dan Password tidak sesuai')->withInput();
         }
     }
 
